@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17324d">
+  <title>سجلّ المكلفين · إدارة السنوات</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar screen-only">
+      <div class="brand-mark" aria-hidden="true"><span></span><span></span><i></i></div>
+      <div class="brand-copy">
+        <h1>سجلّ المكلفين</h1>
+        <p id="brand-subtitle">قاعدة بيانات مستقلة لكل سنة</p>
+      </div>
+      <div class="local-badge"><span class="status-dot"></span> محفوظ على الهاتف</div>
+    </header>
+
+    <main id="home-view" class="screen-only">
+      <section class="year-panel">
+        <div class="year-panel-copy">
+          <div class="section-kicker">إدارة السنوات</div>
+          <h2>اختر سنة البيانات</h2>
+          <p>كل سنة لها قاعدة بيانات مستقلة؛ ويمكنك إضافة سنوات أخرى وقتما تحتاج.</p>
+        </div>
+        <div class="year-controls">
+          <label for="year-select">السنة الحالية</label>
+          <select id="year-select" aria-label="اختر السنة"></select>
+          <button id="add-year-button" class="secondary-button" type="button">＋ إضافة سنة</button>
+        </div>
+        <p id="year-status" class="year-status" role="status">يتم تحميل السنوات المتاحة… لإضافة سنة اختر ملف قاعدة SQLite متوافقًا بصيغة .db.</p>
+      </section>
+
+      <section class="search-panel">
+        <div class="section-kicker">بحث في المصدر</div>
+        <h2>اعثر على سجل المكلف</h2>
+        <p class="lead">ابحث داخل السنة المحددة بالاسم أو رقم المصدر أو الرقم الضريبي أو صفحة PDF.</p>
+        <form id="search-form" class="search-form" autocomplete="off">
+          <label class="sr-only" for="search-input">عبارة البحث</label>
+          <input id="search-input" type="search" inputmode="search" placeholder="اكتب اسمًا أو رقمًا مطبوعًا" enterkeyhint="search">
+          <button class="primary-button" type="submit">بحث</button>
+        </form>
+        <p class="small-note">تبقى البيانات داخل هذا التطبيق على الهاتف؛ لا يحتاج البحث إلى اتصال بالإنترنت.</p>
+      </section>
+
+      <section class="kpi-row" aria-label="ملخص قاعدة البيانات">
+        <article class="kpi-card"><span>بطاقات المصدر</span><strong id="stat-cards">—</strong></article>
+        <article class="kpi-card"><span>أسطر الأنشطة</span><strong id="stat-details">—</strong></article>
+        <article class="kpi-card"><span>الإجماليات المطبوعة</span><strong id="stat-totals">—</strong></article>
+      </section>
+
+      <section id="reconciliation" class="reconciliation" hidden>
+        <div class="recon-mark" aria-hidden="true">!</div>
+        <div>
+          <h3>ملاحظة مطابقة من المصدر</h3>
+          <p id="recon-summary"></p>
+          <p id="recon-detail" class="recon-detail"></p>
+        </div>
+      </section>
+
+      <section class="results-section">
+        <div class="section-heading">
+          <div>
+            <div class="section-kicker">سجل PDF</div>
+            <h2>نتائج البحث</h2>
+          </div>
+          <span id="result-count" class="result-count"></span>
+        </div>
+        <p id="empty-state" class="empty-state">اكتب كلمة البحث لعرض البطاقات المطابقة.</p>
+        <div id="results-list" class="results-list"></div>
+        <button id="more-button" class="secondary-button more-button" type="button" hidden>عرض النتائج التالية</button>
+      </section>
+
+      <section class="exports-section">
+        <div class="section-kicker">ملفات قابلة للتبادل</div>
+        <h2>التصدير والاستعلام</h2>
+        <p class="lead">اختر نوع الملف ومكان حفظه على هاتفك. CSV وSQL معدّان للاستخدام مع Access.</p>
+        <div class="export-grid">
+          <button type="button" class="export-button" data-export="details"><b>تفاصيل الأنشطة</b><span>CSV · جدول ActivityDetails</span></button>
+          <button type="button" class="export-button" data-export="totals"><b>الإجماليات المطبوعة</b><span>CSV · جدول PrintedCardTotals</span></button>
+          <button type="button" class="export-button" data-export="sql"><b>استعلامات Access</b><span>SQL · بحث وبطاقات تقارير</span></button>
+          <button type="button" class="export-button export-muted" data-export="backup"><b>نسخة قاعدة البيانات</b><span>SQLite · حفظ يدوي تختاره أنت</span></button>
+        </div>
+        <p class="small-note">لا تجمع جدول الإجماليات المطبوعة مع جدول التفاصيل؛ فالإجمالي يكرر قيمة الأنشطة.</p>
+      </section>
+
+      <footer class="app-footer">القيم محفوظة كما وردت في المصدر؛ لا يضيف التطبيق وحدة نقدية أو يعدّل الأرقام.</footer>
+    </main>
+
+    <main id="report-view" class="report-page" hidden>
+      <div class="report-toolbar screen-only">
+        <button id="back-button" class="secondary-button" type="button">رجوع للبحث</button>
+        <button id="print-button" class="primary-button" type="button">طباعة / حفظ PDF</button>
+      </div>
+      <article class="report-card">
+        <header class="report-header">
+          <div class="report-brand-line"><span class="report-brand-mark"></span><span id="report-brand-year">تقرير سجل المكلفين</span></div>
+          <div class="report-ref"><span>مرجع المصدر</span><b id="report-ref"></b></div>
+          <h1 id="report-name"></h1>
+          <div id="identity-fields" class="identity-fields"></div>
+        </header>
+        <section class="report-summary">
+          <div class="report-metric"><span>عدد أسطر النشاط</span><b id="report-detail-count"></b></div>
+          <div class="report-metric"><span>مجموع العمليات</span><b id="report-transactions"></b></div>
+          <div class="report-metric metric-main"><span>مجموع تفاصيل القيمة</span><b id="report-value"></b></div>
+          <div id="printed-total-metric" class="report-metric metric-printed" hidden><span>الإجمالي المطبوع في البطاقة</span><b id="report-printed-value"></b></div>
+          <div id="printed-transactions-metric" class="report-metric metric-printed" hidden><span>عمليات الإجمالي المطبوع</span><b id="report-printed-transactions"></b></div>
+          <div id="printed-currency-metric" class="report-metric metric-printed" hidden><span>القيمة بالعملة في الإجمالي المطبوع</span><b id="report-printed-currency"></b></div>
+          <div id="card-difference" class="card-difference" hidden></div>
+        </section>
+        <section id="customs-section" class="activities-section customs-section">
+          <div class="report-section-title"><span>بيانات السجل الجمركي</span><span id="report-customs-source">بيانات السنة المحددة</span></div>
+          <div id="customs-fields" class="activity-grid"></div>
+        </section>
+        <section id="printed-lines-section" class="activities-section" hidden>
+          <div class="report-section-title"><span>سطر الإجمالي كما طُبع</span><span>منفصل عن تفاصيل الأنشطة</span></div>
+          <div id="printed-lines-list" class="activity-list"></div>
+        </section>
+        <section class="activities-section">
+          <div class="report-section-title"><span>تفاصيل الأنشطة كما ظهرت في المصدر</span><span id="report-year"></span></div>
+          <div id="activity-list" class="activity-list"></div>
+        </section>
+        <p class="source-note">الصفحة وموضع البطاقة مراجع لتحديد البطاقة الأصلية. تبقى الإجماليات المطبوعة منفصلة عن مجموع تفاصيل الأنشطة.</p>
+      </article>
+      <p id="report-error" class="empty-state" hidden>لم يتم العثور على البطاقة المطلوبة في قاعدة البيانات المحلية.</p>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
